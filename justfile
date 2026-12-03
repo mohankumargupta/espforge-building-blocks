@@ -33,6 +33,17 @@ check example:
 gen example:
     (cd {{ example }}; {{ espforge }} gen --out {{ build_dir }} --runtime-path {{ runtime }})
 
+# Regenerate every espforge embedded example into examples/<name>. Gen only, no builds.
+gen-all:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    mapfile -t names < <("{{ espforge }}" examples --list)
+    (( ${#names[@]} )) || { echo "gen-all: espforge listed no examples" >&2; exit 1; }
+    for name in "${names[@]}"; do
+        echo "==> gen $name"
+        "{{ espforge }}" gen --example "$name" --out "examples/$name" --chip esp32c3 --runtime-path "{{ runtime }}"
+    done
+
 build example:
     (cd {{ example }}; {{ espforge }} build --out {{ build_dir }}/build --runtime-path {{ runtime }})
 

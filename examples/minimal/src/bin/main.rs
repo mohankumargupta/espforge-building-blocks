@@ -1,0 +1,29 @@
+#![no_std]
+#![no_main]
+use esp_backtrace as _;
+use minimal::{app, Context, Devices, PeripheralRegistry, CTX};
+use minimal::Services;
+#[esp_hal::main]
+fn main() -> ! {
+    esp_println::logger::init_logger_from_env();
+    esp_println::print!("\x1b[20h");
+    esp_bootloader_esp_idf::esp_app_desc!();
+    let peripherals = esp_hal::init(esp_hal::Config::default());
+    #[allow(unused_mut)]
+    let mut registry = PeripheralRegistry::new(peripherals);
+    let logger = espforge_runtime::Logger::new();
+    let delay = espforge_runtime::Delay::new();
+    let devices = Devices {};
+    let services = Services {};
+    let ctx = Context {
+        logger,
+        delay,
+        devices,
+        services,
+    };
+    let ctx = CTX.init(ctx);
+    app::setup(ctx);
+    loop {
+        app::forever(ctx);
+    }
+}
